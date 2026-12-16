@@ -230,7 +230,9 @@ async function pagesEstimate(id){
     const start=performance.now();
     const res=await fetch(url,{method:'HEAD',cache:'no-store',credentials:'omit',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(5000)});
     const end=performance.now(), stamp=Date.parse(res.headers.get('Date'));
-    if(!res.ok || !Number.isFinite(stamp) || Number(res.headers.get('Age'))>0 || end-start>2500)continue;
+    // Pages can serve cached bytes with a fresh Date header. Reject a
+    // frozen Date through the progression and interval checks below.
+    if(!res.ok || !Number.isFinite(stamp) || end-start>2500)continue;
     samples.push({stamp,low:stamp-end,high:stamp+1000-start});
     if(samples.length<3 || stamp<=samples[0].stamp)continue;
     const low=Math.max(...samples.map(s=>s.low)), high=Math.min(...samples.map(s=>s.high));
