@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="time-service" content="">
+<title>Check-time</title>
+<link rel="icon" href="check-time.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="places.js"></script>
+<script defer src="core.js"></script>
+<script defer src="app.js"></script>
+</head>
+<body>
+<header>
+ <a class="brand" href="./index.html"><img src="check-time.svg" width="38" height="38" alt="">check-time</a>
+ <nav aria-label="Clock tools">
+  <button id="find" class="pill" data-icon="search" aria-label="Find a city"><span>Find a city</span><kbd>/</kbd></button>
+  <button id="full" data-icon="expand" aria-label="Fullscreen"></button>
+  <button id="settings" data-icon="settings" aria-label="Settings"></button>
+ </nav>
+</header>
+<main>
+ <section class="hero" aria-label="Current time">
+  <div class="location"><button id="place"><span></span><i data-icon="down"></i></button><button id="save" data-icon="star" aria-label="Save city"></button></div>
+  <div id="clock" role="timer" aria-live="off"></div>
+  <div id="date"></div>
+  <div class="meta"><button id="status" title="Time details">Checking time…</button><span id="feedback" role="status"></span></div>
+ </section>
+ <section aria-label="Saved cities">
+  <div class="tools">
+   <div><button id="compare" data-icon="compare" aria-pressed="false">Compare<span> times</span></button></div>
+   <div><button id="copy" data-icon="copy" aria-label="Copy time"><span>Copy time</span></button><button id="share" data-icon="share" aria-label="Share location"><span>Share</span></button></div>
+  </div>
+  <div id="planner" hidden>
+    <label><span id="targetZone">Local time</span><input id="meeting" type="datetime-local" min="1970-01-01T00:00" max="2099-12-31T23:59"></label>
+    <select id="fold" aria-label="Repeated hour" hidden></select>
+    <button id="now">Back to now</button>
+    <div id="problem" role="alert"></div>
+  </div>
+  <div id="cities"></div>
+ </section>
+</main>
+<footer><button id="local" data-icon="local">System time zone</button><button id="device">Check device time</button><a href="https://github.com/starright00631-dev/Focus-guard" target="_blank" rel="noopener noreferrer" data-icon="arrow">want to be focus?</a></footer>
+<dialog id="picker" aria-labelledby="pickTitle">
+ <div class="row"><h2 id="pickTitle">Find a city</h2><button data-icon="close" aria-label="Close"></button></div>
+ <input type="search" id="query" placeholder="City, country or time zone" aria-label="City, country or time zone" autocomplete="off">
+ <div id="results"></div>
+</dialog>
+<dialog id="prefs" aria-labelledby="prefTitle">
+ <div class="row"><h2 id="prefTitle">Settings</h2><button data-icon="close" aria-label="Close"></button></div>
+ <label>Time format<select id="format"><option value="24">24 hours</option><option value="12">12 hours</option></select></label>
+ <label>Show seconds<input type="checkbox" id="seconds"></label>
+ <label>Appearance<select id="theme"><option value="auto">System</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+ <div class="row"><h3>Time source</h3><button id="sync">Check again</button></div>
+ <div id="readings">
+  <div><span>Device time</span><b id="raw"></b></div>
+  <div><span>Network time</span><b id="corrected"></b></div>
+ </div>
+ <p id="details"></p>
+</dialog>
+<dialog id="manual"><div class="row"><h2>Copy manually</h2><button data-icon="close" aria-label="Close"></button></div><input id="text" readonly aria-label="Text to copy"></dialog>
+</body></html>

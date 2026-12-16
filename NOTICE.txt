@@ -1,0 +1,5 @@
+Check-time
+Original HTML, JavaScript, CSS and vector art. No external fonts, icon sets or runtime libraries.
+
+The country codes and time zone identifiers in places.js come from the public-domain IANA time zone database, release 2026b, zone.tab. Additional city aliases were entered for this project. Browser Intl supplies localized region names and time zone rules. The build tool pytz is not distributed.
+https://data.iana.org/time-zones/releases/tzdata2026b.tar.gz
