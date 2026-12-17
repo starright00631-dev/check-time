@@ -18,11 +18,20 @@ const icon=k=>'<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="c
 document.querySelectorAll('[data-icon]').forEach(el=>el.insertAdjacentHTML('afterbegin',icon(el.dataset.icon)));
 const regions=new Intl.DisplayNames('en',{type:'region'});
 const catalog=new Map();
+const aliases={
+  Beijing:'北京',Shanghai:'上海',Guangzhou:'广州 廣州',Shenzhen:'深圳',Zhuhai:'珠海',
+  Chengdu:'成都',Hangzhou:'杭州',Chongqing:'重庆 重慶',Nanjing:'南京',Wuhan:'武汉 武漢',
+  'Hong Kong':'香港',Macau:'澳门 澳門 Macao',Taipei:'台北 臺北',Singapore:'新加坡',
+  Tokyo:'东京 東京',Seoul:'首尔 首爾',London:'伦敦 倫敦','New York':'纽约 紐約 NYC',
+  'Los Angeles':'洛杉矶 洛杉磯 LA','San Francisco':'旧金山 舊金山',Sydney:'悉尼 雪梨',
+  Paris:'巴黎',Vancouver:'温哥华 溫哥華',Toronto:'多伦多 多倫多'
+};
+const chineseRegions=new Intl.DisplayNames('zh-CN',{type:'region'});
 for(const [name,code,zone] of places){
   try{Clock.parts(zone,Date.now())}catch{continue}
   const country=code==='ZZ'?'Coordinated Universal Time':regions.of(code);
   const id=zone+'~'+name;
-  const terms=Clock.normalize([name,country,code,zone,code==='US'?'USA':code==='GB'?'UK':''].join(' '));
+  const terms=Clock.normalize([name,country,code,zone,aliases[name]||'',chineseRegions.of(code),code==='US'?'USA':code==='GB'?'UK':''].join(' '));
   catalog.set(id,{name,zone,country,id,terms});
 }
 let lastZone,localCity;
@@ -59,6 +68,13 @@ function notify(message){
   notice=setTimeout(()=>{$('feedback').textContent='';$('status').hidden=false},2400);
 }
 const dateFormat=new Intl.DateTimeFormat('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric',timeZone:'UTC'});
+// Include the calendar date so crossing midnight or the date line keeps the correct sign.
+function difference(from,to){
+  const minutes=(to.date-from.date)/60000+(+to.hour-from.hour)*60+(+to.minute-from.minute);
+  if(!minutes)return 'Same time';
+  const n=Math.abs(minutes);
+  return [n>=60?Math.floor(n/60)+'h':'',n%60?n%60+'m':'',minutes>0?'ahead':'behind'].filter(Boolean).join(' ');
+}
 function render(){
   clearTimeout(timer);
   const city=current(),live=utc(),time=planned??live,p=Clock.parts(city.zone,time);
@@ -87,7 +103,7 @@ function render(){
       const day=diff===0?'':diff===1?'Tomorrow':diff===-1?'Yesterday':(diff>0?'+':'')+diff+' days';
       const b=document.createElement('button');b.className='city';b.dataset.city=c.id;
       b.innerHTML='<span class="name">'+icon(+v.hour>=6 && +v.hour<18?'sun':'moon')+c.name+'</span>'+
-        '<span class="reading"><b>'+Clock.display(v,twelve)+'</b><span class="day">'+day+'</span></span><small>'+v.offset+'</small>';
+        '<span class="reading"><b>'+Clock.display(v,twelve)+'</b><span class="day">'+day+'</span></span><small>'+v.offset+' · '+difference(p,v)+'</small>';
       b.onclick=()=>choose(c);return b;
     }));
     if(!list.length){
@@ -98,6 +114,10 @@ function render(){
   if(anchor){
     const delta=(live-Date.now())/1000;
     $('details').textContent=(pagesClock?'GitHub Pages time estimate · ±':'Network time · estimated ±')+Math.ceil(anchor.error+(performance.now()-anchor.at)*0.0001)+' ms. Device clock is '+Math.abs(delta).toFixed(1)+' s '+(delta>0?'behind.':'ahead.');
+  }
+  if($('picker').open && +$('results').dataset.minute!==Math.floor(time/60000)){
+    const box=$('results'),index=[...box.children].indexOf(document.activeElement),scroll=box.scrollTop;
+    search();box.scrollTop=scroll;box.children[index]?.focus({preventScroll:true});
   }
   const interval=seconds&&!document.hidden?1000:60000;
   if(planned===null)timer=setTimeout(tick,interval-live%interval+8);
@@ -128,13 +148,20 @@ function search(){
     return c.terms.indexOf(q);
   }
   if(q)results.sort((a,b)=>rank(a)-rank(b));
-  $('results').replaceChildren(...results.slice(0,80).map(c=>{
+  const time=planned??utc(), origin=Clock.parts(current().zone,time);
+  $('results').replaceChildren(...results.map(c=>{
     const b=document.createElement('button');b.textContent=c.name;
     const small=document.createElement('small');small.textContent=c.country+' · '+c.zone;
-    b.append(small);b.onclick=()=>choose(c);return b;
+    const local=Clock.parts(c.zone,time);
+    const left=document.createElement('span');left.textContent=c.name;left.append(small);
+    const right=document.createElement('span');
+    right.textContent=Clock.display(local,$('format').value==='12');
+    const diff=document.createElement('small');diff.textContent=difference(origin,local);right.append(diff);
+    b.replaceChildren(left,right);b.onclick=()=>choose(c);return b;
   }));
   if(!results.length)$('results').textContent='No cities found. Try a country or zone.';
   $('results').scrollTop=0;
+  $('results').dataset.minute=Math.floor(time/60000);
 }
 function picker(){$('query').value='';search();$('picker').showModal();$('query').focus()}
 $('query').oninput=search;
@@ -285,7 +312,12 @@ $('sync').onclick=async()=>{
   finally{$('sync').textContent='Check again';$('sync').disabled=false}
 };
 window.onhashchange=route;
-document.onvisibilitychange=()=>{if(document.hidden)render();else{tick();sync()}};
+document.onvisibilitychange=()=>{
+  if(document.hidden)return render();
+  const before=attempt;
+  tick();
+  if(before===attempt && (!anchor || performance.now()-anchor.at>60000))sync();
+};
 window.onpageshow=e=>{if(e.persisted){tick();sync()}};
 window.ononline=window.onoffline=sync;
 $('sync').hidden=!canSync;

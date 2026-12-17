@@ -96,3 +96,9 @@ input[type=checkbox]{width:21px;height:21px;accent-color:var(--accent)}
  .city b{font-size:23px}footer{font-size:12px}#planner{gap:6px;padding:6px;font-size:12px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+#results button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:start;border-bottom:1px solid var(--line)}
+#results button span{font-weight:600;overflow-wrap:anywhere}
+#results button span:last-child{text-align:right}
+#results button small{display:block;text-align:inherit;font-size:12px;font-weight:400;margin-top:3px}
+#results button small:empty{display:none}
+#results button small{max-width:100%}
