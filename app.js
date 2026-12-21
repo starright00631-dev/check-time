@@ -171,7 +171,11 @@ function picker(){$('query').value='';search();$('picker').showModal();$('query'
 $('query').oninput=search;
 $('picker').onkeydown=e=>{
   const row=document.activeElement;
-  if(e.key==='Enter' && row===$('query'))$('results').firstElementChild?.click();
+  if(e.key==='Enter' && row===$('query') && !e.isComposing){
+    // Closing the dialog restores focus to Find. Don't also activate it with Enter.
+    e.preventDefault();
+    $('results').firstElementChild?.click();
+  }
   if(e.key==='ArrowDown'||e.key==='ArrowUp'){
     e.preventDefault();
     (row===$('query')?$('results').firstElementChild:e.key==='ArrowUp'?row.previousElementSibling||$('query'):row.nextElementSibling)?.focus();
