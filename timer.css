@@ -1,0 +1,40 @@
+#timer-open{display:inline-flex;align-items:center;gap:7px;min-height:42px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--muted,#666)}
+#timer-open svg{width:23px;height:23px}
+#timer-open:hover,#timer-open:not([data-mode=idle]){color:var(--accent,#c93656)}
+#timer-open span{display:block}
+#countdown{--red:var(--accent,#c93656);--soft:var(--wash,#f3f3f3);width:min(92vw,400px);background:var(--paper,white);color:var(--ink,#282828);border:0;border-radius:20px;padding:22px;font:16px/1.35 "Segoe UI",sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 12px 80px #0002}
+#countdown [hidden]{display:none!important}
+#countdown button{min-height:42px;display:flex;align-items:center;justify-content:center;border-radius:12px;font-size:15px;font-weight:600}
+#countdown :focus-visible{outline:2px solid var(--red);outline-offset:2px}
+#countdown button:hover{color:var(--red)}
+.timer-head,.timer-fields,.timer-buttons,#timer-presets{display:flex;align-items:center;justify-content:space-between;gap:7px}
+#timer-title{margin:0;font-size:23px;letter-spacing:-.04em}
+#countdown #timer-close{font-size:26px;width:42px;font-weight:400}
+#countdown label{padding:0;border:0}
+#countdown .timer-fields{margin:24px 0}
+#countdown .timer-fields label{display:block;flex:1;min-width:0;text-align:center;font-size:13px;color:var(--muted,#666)}
+#countdown .timer-fields input{display:block;background:var(--soft);color:var(--ink,#282828);font:600 clamp(26px,8vw,38px)/1.3 "Segoe UI",sans-serif;padding:8px 0;border-radius:12px;text-align:center;width:100%;margin:0 0 6px;border:0}
+.timer-fields b{margin-bottom:24px;font-size:22px}
+#timer-presets button,.timer-buttons button{flex:1;background:var(--soft)}
+#countdown #timer-presets button{font-size:14px;white-space:nowrap}
+.timer-buttons{margin-top:20px}
+#countdown #timer-go{background:#b52744;color:white}
+#timer-value{text-align:center;font-size:clamp(42px,12vw,61px);font-weight:600;letter-spacing:-.035em;margin:24px 0}
+#countdown[data-mode=finished] #timer-title{font-size:32px;color:var(--red)}
+#countdown[data-mode=finished] #timer-value{text-align:left;font-size:19px;font-weight:400;margin:8px 0 28px}
+#timer-message{font-size:14px;color:var(--red)}
+#timer-message:empty{display:none}
+#countdown .timer-sound{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;margin-top:18px;cursor:pointer}
+#countdown #timer-sound{width:17px;height:17px;margin:0;accent-color:var(--red)}
+@media(max-width:700px){
+ #timer-open[data-mode=idle] span,#timer-open:not([data-mode=idle]) svg{display:none}
+ #timer-open{font-size:13px}
+ header:has(#timer-open){gap:12px;flex-wrap:wrap}
+ header nav:has(#timer-open){gap:0}
+ header:has(#timer-open:not([data-mode=idle])) .brand img{display:none}
+}
+@media(max-width:385px){
+ header:has(#timer-open:not([data-mode=idle])) .brand{font-size:16px}
+ header:has(#timer-open) nav button{min-width:36px}
+ #countdown{padding:16px}
+}

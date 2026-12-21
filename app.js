@@ -81,7 +81,7 @@ function render(){
   const twelve=$('format').value==='12',seconds=$('seconds').checked;
   const label=Clock.display(p,twelve,seconds);
   const title=Clock.display(p,twelve)+' · '+city.name+(planned===null?'':' · Preview');
-  if(document.title!==title)document.title=title;
+  if(!document.body.hasAttribute('data-time-up') && document.title!==title)document.title=title;
   $('place').firstElementChild.textContent=city.name;
   $('place').title=city.zone+' · '+city.country;
   const saved=favorites.includes(city.id);
