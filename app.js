@@ -63,6 +63,10 @@ function persist(){
 let selected,anchor=null,planned=null,timer,notice,fade,attempt=0,lastWall,lastTick;
 const current=()=>selected||system();
 function utc(){return anchor?anchor.base+performance.now():Date.now()}
+window.timerClock=()=>{
+  const city=current();
+  return {now:utc(),zone:city.zone,city:city.name,twelve:$('format').value==='12'};
+};
 function notify(message){
   clearTimeout(notice);$('feedback').textContent=message;$('status').hidden=true;
   notice=setTimeout(()=>{$('feedback').textContent='';$('status').hidden=false},2400);
@@ -80,8 +84,8 @@ function render(){
   const city=current(),live=utc(),time=planned??live,p=Clock.parts(city.zone,time);
   const twelve=$('format').value==='12',seconds=$('seconds').checked;
   const label=Clock.display(p,twelve,seconds);
-  const title=Clock.display(p,twelve)+' · '+city.name+(planned===null?'':' · Preview');
-  if(!document.body.hasAttribute('data-time-up') && document.title!==title)document.title=title;
+  const title=(document.body.hasAttribute('data-time-up')?'Time’s up · ':'')+Clock.display(p,twelve)+' · '+city.name+(planned===null?'':' · Preview');
+  if(document.title!==title)document.title=title;
   $('place').firstElementChild.textContent=city.name;
   $('place').title=city.zone+' · '+city.country;
   const saved=favorites.includes(city.id);
